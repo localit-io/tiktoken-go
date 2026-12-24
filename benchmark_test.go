@@ -14,30 +14,55 @@ func ReadTestFile() ([]byte, error) {
 	return os.ReadFile(TEST_FILE)
 }
 
+// go test -run '^$' -bench BenchmarkEncoding .
+
 func BenchmarkEncoding(b *testing.B) {
 	fileContent, err := ReadTestFile()
 	if err != nil {
-		panic(err)
+		b.Fatal(err)
 	}
 
 	tkm, err := EncodingForModel("gpt-4o")
 	if err != nil {
-		panic(err)
+		b.Fatal(err)
 	}
 
-	text := string(fileContent)
+	for _, repeats := range []int{1, 10, 100, 1000} {
+		text := strings.Repeat(string(fileContent), repeats)
+		b.Run(fmt.Sprintf("%dB", len(text)), func(b *testing.B) {
+			b.SetBytes(int64(len(text)))
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				tkm.Encode(text, nil, nil)
+			}
+		})
+	}
+}
 
-	for ordersOfMagnitude := 0; ordersOfMagnitude < 4; ordersOfMagnitude++ {
-		// do actual encoding
-		fmt.Printf("Encoding %d bytes\n", len(text))
-		tkm.Encode(text, nil, nil)
-
-		stringBuilder := strings.Builder{}
-		for i := 0; i < 10; i++ {
-			stringBuilder.WriteString(text)
-		}
-
-		text = stringBuilder.String()
+// BenchmarkEncodingPieces measures how the length of a single pre-tokenizer piece affects encoding.
+func BenchmarkEncodingPieces(b *testing.B) {
+	tkm, err := GetEncoding(MODEL_O200K_BASE)
+	if err != nil {
+		b.Fatal(err)
 	}
 
+	benchmarks := []struct {
+		name string
+		text string
+	}{
+		{"sentence", "The quick brown fox jumps over the lazy dog. "}, // only short pieces
+		{"run_99", strings.Repeat("a", 99)},
+		{"run_100", strings.Repeat("a", 100)},
+		{"long_ascii_20000", strings.Repeat("a", 20000)},
+		{"long_cjk_20000", strings.Repeat("中", 20000)}, // 3 bytes per rune
+	}
+	for _, bm := range benchmarks {
+		b.Run(bm.name, func(b *testing.B) {
+			b.SetBytes(int64(len(bm.text)))
+			b.ReportAllocs()
+			for i := 0; i < b.N; i++ {
+				tkm.EncodeOrdinary(bm.text)
+			}
+		})
+	}
 }
