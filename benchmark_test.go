@@ -41,7 +41,7 @@ func BenchmarkEncoding(b *testing.B) {
 
 // BenchmarkEncodingPieces measures how the length of a single pre-tokenizer piece affects encoding.
 func BenchmarkEncodingPieces(b *testing.B) {
-	tkm, err := GetEncoding(MODEL_CL100K_BASE)
+	tkm, err := GetEncoding(MODEL_O200K_BASE)
 	if err != nil {
 		b.Fatal(err)
 	}
