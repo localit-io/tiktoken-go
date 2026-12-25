@@ -10,6 +10,13 @@ team.
 Due to the original repository being inactive for an extended period, we have created this fork. This version includes
 updates tailored for the latest versions of models and encoders.
 
+Compared with the original library, this fork:
+
+- supports the GPT-5 model family;
+- encodes long text without breaks, such as Chinese without spaces, up to 200x faster
+  ([benchmark](./doc/benchmark_result.md#long-pieces-heap-based-merge));
+- no longer caches failed downloads of encoding files.
+
 We also opened [an issue](https://github.com/pkoukk/tiktoken-go/issues/60) to inquire about the project's future before
 proceeding.
 
