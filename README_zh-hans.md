@@ -1,3 +1,20 @@
+## Localit 维护版本
+
+这是 [pkoukk/tiktoken-go](https://github.com/pkoukk/tiktoken-go) 的独立分支，由 Localit 团队维护。
+
+由于原仓库长期不活跃，我们创建了这个分支。此版本针对最新的模型和编码器进行了更新。
+
+与原库相比，此分支：
+
+- 支持 GPT-5 系列模型；
+- 对没有分隔的长文本（例如不带空格的中文）编码速度最高提升 200 倍
+  （[基准测试](./doc/benchmark_result.md#long-pieces-heap-based-merge)）；
+- 不再缓存下载失败的编码文件。
+
+在此之前，我们也提交了 [一个 issue](https://github.com/pkoukk/tiktoken-go/issues/60) 询问项目的未来。
+
+我们的目标是让这个库保持最新，同时提高代码质量，遵循 Go 的最佳实践和规范，引入 linter，并补充更好的测试和统计数据。
+
 # tiktoken-go
 Go 语言版本的 OpenAI 的 tiktoken。  
 帮你把文本转换成 OpenAI 的模型可以识别的 token。  
@@ -169,7 +186,7 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 # available encodings
  | Encoding name           | OpenAI models                                        |
  | ----------------------- | ---------------------------------------------------- |
- | `o200k_base`            | `gpt-4o`                                             |
+ | `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`              |
  | `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, 	`text-embedding-3-small`, `text-embedding-3-large`   |
  | `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003` |
  | `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                          |
@@ -178,7 +195,11 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 # available models
 | Model name                   | OpenAI models |
 | ---------------------------- | ------------- |
+| gpt-5*                       | o200k_base    |
+| gpt-4.5-*                    | o200k_base    |
+| gpt-4.1-*                    | o200k_base    |
 | gpt-4o-*                     | o200k_base    |
+| gpt-4o                       | o200k_base    |
 | gpt-4                        | cl100k_base   |
 | gpt-4-*                      | cl100k_base   |
 | gpt-3.5-turbo                | cl100k_base   |
@@ -226,6 +247,8 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 # Benchmark
 > 你可以使用 [test](./test) 目录下的文件执行基准测试。 
+
+采用基于堆的合并后，没有分隔的长文本（例如不带空格的中文）编码速度最高提升 200 倍：[结果](./doc/benchmark_result.md#long-pieces-heap-based-merge)
 
 ## Benchmark result
 | name        | time/op | os         | cpu      | text                             | times  |
