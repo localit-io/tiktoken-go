@@ -275,6 +275,8 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 > you can run benchmark in [test](./test) folder
 
+Long pieces of text without breaks (for example, Chinese without spaces) encode up to 200x faster since the heap-based merge: [result](./doc/benchmark_result.md#long-pieces-heap-based-merge)
+
 ## Benchmark result
 
 | name        | time/op | os         | cpu      | text                             | times  |
