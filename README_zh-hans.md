@@ -256,32 +256,19 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 # Benchmark
 
-> 你可以使用 [test](./test) 目录下的文件执行基准测试。
+使用 `o200k_base` 时，v0.3.0 之前与 v0.3.0 的编码耗时对比：
 
-采用基于堆的合并后，没有分隔的长文本（例如不带空格的中文）编码速度最高提升 200
-倍：[结果](./doc/benchmark_result.md#long-pieces-heap-based-merge)
+| 输入                                      | v0.3.0 之前 | v0.3.0   | 变化       |
+|-------------------------------------------|-------------|----------|------------|
+| 20,000 个连续的 `中`                      | 1.339 s     | 6.458 ms | 快 207 倍  |
+| 20,000 个连续的 `a`                       | 160.1 ms    | 4.121 ms | 快 39 倍   |
+| 一个英文句子                              | 9.405 µs    | 9.463 µs | 无变化     |
+| [混合文本](./test/test.txt)，607 字节     | 146.0 µs    | 147.6 µs | 慢约 1%    |
+| 同一文本重复 1000 次，607 KB              | 146.5 ms    | 147.1 ms | 无变化     |
 
-## Benchmark result
+测试环境：AMD Ryzen 7 5800H，Linux，Go 1.26.1，取 20 次运行的中位数。“无变化”表示没有统计学上的显著差异。
 
-| name        | time/op | os         | cpu      | text                             | times  |
-|-------------|---------|------------|----------|----------------------------------|--------|
-| tiktoken-go | 8795ns  | macOS 13.2 | Apple M1 | [UDHR](https://unicode.org/udhr) | 100000 |
-| tiktoken    | 8838ns  | macOS 13.2 | Apple M1 | [UDHR](https://unicode.org/udhr) | 100000 |
-
-看上去tiktoken-go的性能基本与原tiktoken一致。
-
-也许在不同的机器上的测试结果会有所不同。也可能是我的测试方法并不恰当。
-
-如果你有更好的测试方法，或者说你想添加在你机器上的测试结果，欢迎提PR。
-
-新的 `o200k_base` 编码, 看起来比 `cl100k_base` 慢. 在以下硬件上，tiktoken-go 比 tiktoken 略慢。
-
-| name        | encoding    | time/op   | os           | cpu                | text                                                | times  |
-|-------------|-------------|-----------|--------------|--------------------|-----------------------------------------------------|--------|
-| tiktoken-go | o200k_base  | 108522 ns | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken    | o200k_base  | 70198 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken-go | cl100k_base | 94502 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken    | cl100k_base | 54642 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
+[全部结果](./doc/benchmark_result.md)还包括内存占用、基准测试的运行方法，以及早期与 Python 版 tiktoken 的对比。
 
 # License
 

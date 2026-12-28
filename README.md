@@ -275,35 +275,20 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 # Benchmark
 
-> you can run benchmark in [test](./test) folder
+Encoding time with `o200k_base` before and since v0.3.0:
 
-Long pieces of text without breaks (for example, Chinese without spaces) encode up to 200x faster since the heap-based
-merge: [result](./doc/benchmark_result.md#long-pieces-heap-based-merge)
+| Input                                     | Before v0.3.0 | v0.3.0   | Change       |
+|-------------------------------------------|---------------|----------|--------------|
+| 20,000 x `中` without breaks              | 1.339 s       | 6.458 ms | 207x faster  |
+| 20,000 x `a` without breaks               | 160.1 ms      | 4.121 ms | 39x faster   |
+| One English sentence                      | 9.405 µs      | 9.463 µs | no change    |
+| [Mixed text](./test/test.txt), 607 bytes  | 146.0 µs      | 147.6 µs | about 1% slower |
+| The same text x 1000, 607 KB              | 146.5 ms      | 147.1 ms | no change    |
 
-## Benchmark result
+AMD Ryzen 7 5800H, Linux, Go 1.26.1, median of 20 runs. "No change" means no statistically significant difference.
 
-| name        | time/op | os         | cpu      | text                             | times  |
-|-------------|---------|------------|----------|----------------------------------|--------|
-| tiktoken-go | 8795ns  | macOS 13.2 | Apple M1 | [UDHR](https://unicode.org/udhr) | 100000 |
-| tiktoken    | 8838ns  | macOS 13.2 | Apple M1 | [UDHR](https://unicode.org/udhr) | 100000 |
-
-It looks like the performance is almost the same.
-
-Maybe the difference is due to the difference in the performance of the machine.
-
-Or maybe my benchmark method is not appropriate.
-
-If you have better benchmark method or if you want add your benchmark result, please feel free to submit a PR.
-
-For new `o200k_base` encoding, it seems slower than `cl100k_base`. tiktoken-go is slightly slower than tiktoken on the
-following benchmark.
-
-| name        | encoding    | time/op   | os           | cpu                | text                                                | times  |
-|-------------|-------------|-----------|--------------|--------------------|-----------------------------------------------------|--------|
-| tiktoken-go | o200k_base  | 108522 ns | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken    | o200k_base  | 70198 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken-go | cl100k_base | 94502 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken    | cl100k_base | 54642 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
+See [all results](./doc/benchmark_result.md), including memory use, how to run the benchmarks and an older comparison
+with Python tiktoken.
 
 # Contributing
 
