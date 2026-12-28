@@ -1,37 +1,29 @@
-## Maintained version by Localit
+# tiktoken-go
 
 [![CI](https://github.com/localit-io/tiktoken-go/actions/workflows/go.yml/badge.svg)](https://github.com/localit-io/tiktoken-go/actions/workflows/go.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/localit-io/tiktoken-go.svg)](https://pkg.go.dev/github.com/localit-io/tiktoken-go)
 [![License](https://img.shields.io/github/license/localit-io/tiktoken-go)](LICENSE)
 
-This is an independent fork of [pkoukk/tiktoken-go](https://github.com/pkoukk/tiktoken-go), maintained by the Localit
-team.
-
-Due to the original repository being inactive for an extended period, we have created this fork. This version includes
-updates tailored for the latest versions of models and encoders.
-
-Compared with the original library, this fork:
-
-- supports the GPT-5 model family;
-- encodes long text without breaks, such as Chinese without spaces, up to 200x faster
-  ([benchmark](./doc/benchmark_result.md#long-pieces-heap-based-merge));
-- no longer caches failed downloads of encoding files.
-
-We also opened [an issue](https://github.com/pkoukk/tiktoken-go/issues/60) to inquire about the project's future before
-proceeding.
-
-Our goal is to keep this library up to date. We also aim to improve code quality and follow Go best practices and
-standards, implement linters, and add better tests and statistics.
-
-# tiktoken-go
-
 [简体中文](./README_zh-hans.md)
 
-OpenAI's tiktoken in Go.
+A fast BPE tokeniser for OpenAI models in Go: a port of the original [tiktoken](https://github.com/openai/tiktoken).
 
-Tiktoken is a fast BPE tokeniser for use with OpenAI's models.
+- Supports the GPT-5 family by name, including `gpt-5.1`, `gpt-5.2`, `gpt-5-codex` and dated versions.
+- Encodes long text without breaks, such as Chinese without spaces, up to 200x faster than the library it is based on
+  ([benchmark](./doc/benchmark_result.md#long-pieces-heap-based-merge)).
+- Doesn't cache failed downloads of encoding files.
 
-This is a port of the original [tiktoken](https://github.com/openai/tiktoken).
+## Origin
+
+This project started from [pkoukk/tiktoken-go](https://github.com/pkoukk/tiktoken-go) and has been developed
+independently since July 2025. Thanks to its author and contributors.
+
+### Moving from pkoukk/tiktoken-go
+
+For most projects it is enough to change the import path from `github.com/pkoukk/tiktoken-go` to
+`github.com/localit-io/tiktoken-go`. The exported functions and types are the same. The constants with file addresses
+have
+other names: `Cl100kBaseURL` is `Cl100kBasePath` here, and so on. `BpeBaseURL` was removed.
 
 # Usage
 
@@ -138,13 +130,14 @@ func main() {
 Below is an example function for counting tokens for messages passed to gpt-3.5-turbo or gpt-4.
 
 The following code was written based
-on [openai-cookbook](https://github.com/openai/openai-cookbook/blob/main/examples/How_to_count_tokens_with_tiktoken.ipynb)
+on [openai-cookbook](https://github.com/openai/openai-cookbook/blob/c57984af4a98bdca7fc46ac461f32e184ee98ad9/examples/How_to_count_tokens_with_tiktoken.ipynb)
 examples at `Wednesday, 28 June 2023`.
 
 Please note that the token calculation method for the message may change at any time, so this code may not necessarily
 be applicable in the future.
 
-If you need accurate calculation, please refer to the official documentation.
+If you need accurate calculation, please refer to the
+[official documentation](https://developers.openai.com/api/docs/guides/token-counting).
 
 If you find that this code is no longer applicable, please feel free to submit a PR or Issue.
 
@@ -153,12 +146,14 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"strings"
 
 	"github.com/localit-io/tiktoken-go"
 	"github.com/sashabaranov/go-openai"
 )
 
-// OpenAI Cookbook: https://github.com/openai/openai-cookbook/blob/main/examples/How_to_count_tokens_with_tiktoken.ipynb
+// OpenAI Cookbook: https://github.com/openai/openai-cookbook/blob/c57984af4a98bdca7fc46ac461f32e184ee98ad9/examples/How_to_count_tokens_with_tiktoken.ipynb
 func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string) (numTokens int) {
 	tkm, err := tiktoken.EncodingForModel(model)
 	if err != nil {
@@ -187,11 +182,11 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 		} else if strings.Contains(model, "gpt-4") {
 			log.Println("warning: gpt-4 may update over time. Returning num tokens assuming gpt-4-0613.")
 			return NumTokensFromMessages(messages, "gpt-4-0613")
-		} else {
-			err = fmt.Errorf("num_tokens_from_messages() is not implemented for model %s. See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens.", model)
-			log.Println(err)
-			return
 		}
+
+		err = fmt.Errorf("num_tokens_from_messages() is not implemented for model %s. See https://github.com/openai/openai-python/blob/v0.28.1/chatml.md for information on how messages are converted to tokens.", model)
+		log.Println(err)
+		return
 	}
 
 	for _, message := range messages {
@@ -213,7 +208,7 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 | Encoding name           | OpenAI models                                                                                          |
 |-------------------------|--------------------------------------------------------------------------------------------------------|
-| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                  |
+| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                |
 | `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, `text-embedding-3-small`, `text-embedding-3-large` |
 | `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003`                                                   |
 | `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                                                                            |
@@ -282,7 +277,8 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 > you can run benchmark in [test](./test) folder
 
-Long pieces of text without breaks (for example, Chinese without spaces) encode up to 200x faster since the heap-based merge: [result](./doc/benchmark_result.md#long-pieces-heap-based-merge)
+Long pieces of text without breaks (for example, Chinese without spaces) encode up to 200x faster since the heap-based
+merge: [result](./doc/benchmark_result.md#long-pieces-heap-based-merge)
 
 ## Benchmark result
 
@@ -311,7 +307,8 @@ following benchmark.
 
 # Contributing
 
-Contributions are always welcome!  We appreciate bug reports, feature requests, improvements, and any other help that makes this library better.
+Contributions are always welcome!  We appreciate bug reports, feature requests, improvements, and any other help that
+makes this library better.
 
 For details on how to get started, check out our [contributing guide](CONTRIBUTING.md).
 
