@@ -1,5 +1,9 @@
 # tiktoken-go
 
+[![CI](https://github.com/localit-io/tiktoken-go/actions/workflows/go.yml/badge.svg)](https://github.com/localit-io/tiktoken-go/actions/workflows/go.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/localit-io/tiktoken-go.svg)](https://pkg.go.dev/github.com/localit-io/tiktoken-go)
+[![License](https://img.shields.io/github/license/localit-io/tiktoken-go)](LICENSE)
+
 [English](./README.md)
 
 适用于 OpenAI 模型的快速 BPE 分词器，是原版 [tiktoken](https://github.com/openai/tiktoken) 的 Go 语言移植版。
