@@ -1,24 +1,25 @@
-## Localit 维护版本
-
-这是 [pkoukk/tiktoken-go](https://github.com/pkoukk/tiktoken-go) 的独立分支，由 Localit 团队维护。
-
-由于原仓库长期不活跃，我们创建了这个分支。此版本针对最新的模型和编码器进行了更新。
-
-与原库相比，此分支：
-
-- 支持 GPT-5 系列模型；
-- 对没有分隔的长文本（例如不带空格的中文）编码速度最高提升 200 倍
-  （[基准测试](./doc/benchmark_result.md#long-pieces-heap-based-merge)）；
-- 不再缓存下载失败的编码文件。
-
-在此之前，我们也提交了 [一个 issue](https://github.com/pkoukk/tiktoken-go/issues/60) 询问项目的未来。
-
-我们的目标是让这个库保持最新，同时提高代码质量，遵循 Go 的最佳实践和规范，引入 linter，并补充更好的测试和统计数据。
-
 # tiktoken-go
-Go 语言版本的 OpenAI 的 tiktoken。  
-帮你把文本转换成 OpenAI 的模型可以识别的 token。  
-tiktoken的原项目地址[tiktoken](https://github.com/openai/tiktoken).  
+
+[![CI](https://github.com/localit-io/tiktoken-go/actions/workflows/go.yml/badge.svg)](https://github.com/localit-io/tiktoken-go/actions/workflows/go.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/localit-io/tiktoken-go.svg)](https://pkg.go.dev/github.com/localit-io/tiktoken-go)
+[![License](https://img.shields.io/github/license/localit-io/tiktoken-go)](LICENSE)
+
+[English](./README.md)
+
+适用于 OpenAI 模型的快速 BPE 分词器，是原版 [tiktoken](https://github.com/openai/tiktoken) 的 Go 语言移植版。
+
+- 支持按名称使用整个 GPT-5 系列，包括 `gpt-5.1`、`gpt-5.2`、`gpt-5-codex` 以及带日期的版本；
+- 对没有分隔的长文本（例如不带空格的中文），编码速度比其所基于的库最高提升 200 倍
+  （[基准测试](./doc/benchmark_result.md#long-pieces-heap-based-merge)）；
+- 不会缓存下载失败的编码文件。
+
+## 项目来源
+
+本项目源自 [pkoukk/tiktoken-go](https://github.com/pkoukk/tiktoken-go)，自 2025 年 7 月起独立开发。感谢原作者和所有贡献者。
+
+### 从 pkoukk/tiktoken-go 迁移
+
+对大多数项目来说，只需将导入路径从 `github.com/pkoukk/tiktoken-go` 改为 `github.com/localit-io/tiktoken-go`。导出的函数和类型保持不变。文件地址常量的名称不同：例如 `Cl100kBaseURL` 在这里是 `Cl100kBasePath`。`BpeBaseURL` 已移除。
 
 # 用法
 
@@ -27,17 +28,19 @@ tiktoken的原项目地址[tiktoken](https://github.com/openai/tiktoken).
 ```bash
 go get github.com/localit-io/tiktoken-go
 ```
+
 ## 缓存
-Tiktoken-go 和原始的 Tiktoken 库一样，具有相同的缓存机制。  
 
-您可以使用环境变量 TIKTOKEN_CACHE_DIR 来设置缓存目录。  
+Tiktoken-go 和原始的 Tiktoken 库一样，具有相同的缓存机制。
 
-一旦设置了该变量，tiktoken-go 将使用该目录来缓存令牌字典。  
+您可以使用环境变量 TIKTOKEN_CACHE_DIR 来设置缓存目录。
 
-如果您未设置此环境变量，则 tiktoken-go 将在每次首次初始化编码时下载字典。  
+一旦设置了该变量，tiktoken-go 将使用该目录来缓存令牌字典。
 
+如果您未设置此环境变量，则 tiktoken-go 将在每次首次初始化编码时下载字典。
 
 ## 替代 BPE 加载器
+
 默认情况下，tiktoken-go 会在运行时下载字典，如果您不想使用缓存或每次下载字典，您可以使用替代 BPE 加载器。
 
 只需在调用 `tiktoken.GetEncoding` 或 `tiktoken.EncodingForModel` 之前调用 `tiktoken.SetBpeLoader`。
@@ -45,11 +48,12 @@ Tiktoken-go 和原始的 Tiktoken 库一样，具有相同的缓存机制。
 `BpeLoader` 是一个接口，您可以通过实现此接口来实现自己的 BPE 加载器。
 
 ### 离线 BPE 加载器
+
 离线 BPE 加载器从嵌入文件加载 BPE 字典。
 
 由于 BPE 字典的文件较大，不适合包含在本项目中，故此加载器在其他项目中。
 
-如果需要使用，请引用：[tiktoken_loader](https://github.com/localit-io/tiktoken-go-loader)
+如果需要使用，请引用：[tiktoken_loader](https://github.com/pkoukk/tiktoken-go-loader)
 
 ## 例子
 
@@ -59,11 +63,11 @@ Tiktoken-go 和原始的 Tiktoken 库一样，具有相同的缓存机制。
 package main
 
 import (
-    "fmt"
-    "github.com/localit-io/tiktoken-go"
+	"fmt"
+	"github.com/localit-io/tiktoken-go"
 )
 
-func main()  {
+func main() {
 	text := "Hello, world!"
 	encoding := "cl100k_base"
 
@@ -91,11 +95,11 @@ func main()  {
 package main
 
 import (
-    "fmt"
-    "github.com/localit-io/tiktoken-go"
+	"fmt"
+	"github.com/localit-io/tiktoken-go"
 )
 
-func main()  {
+func main() {
 	text := "Hello, world!"
 	encoding := "gpt-3.5-turbo"
 
@@ -116,11 +120,13 @@ func main()  {
 ```
 
 ### 计算chat API消息当中的token消耗
-这段代码根据[官方示例](https://github.com/openai/openai-cookbook/blob/main/examples/How_to_count_tokens_with_tiktoken.ipynb)编写
+
+这段代码根据[官方示例](https://github.com/openai/openai-cookbook/blob/c57984af4a98bdca7fc46ac461f32e184ee98ad9/examples/How_to_count_tokens_with_tiktoken.ipynb)
+编写
 
 编写时间： `2023-06-28`
 
-请注意，消息的token计算方式可能随时会发生改变，以下代码并不一定在将来适用，如果您需要精确的计算，请关注官方文档。
+请注意，消息的token计算方式可能随时会发生改变，以下代码并不一定在将来适用，如果您需要精确的计算，请关注[官方文档](https://developers.openai.com/api/docs/guides/token-counting)。
 
 如果您发现这段代码不再适用，欢迎您提PR或Issue。
 
@@ -129,11 +135,14 @@ package main
 
 import (
 	"fmt"
+	"log"
+	"strings"
 
 	"github.com/localit-io/tiktoken-go"
 	"github.com/sashabaranov/go-openai"
 )
 
+// OpenAI Cookbook: https://github.com/openai/openai-cookbook/blob/c57984af4a98bdca7fc46ac461f32e184ee98ad9/examples/How_to_count_tokens_with_tiktoken.ipynb
 func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string) (numTokens int) {
 	tkm, err := tiktoken.EncodingForModel(model)
 	if err != nil {
@@ -162,11 +171,11 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 		} else if strings.Contains(model, "gpt-4") {
 			log.Println("warning: gpt-4 may update over time. Returning num tokens assuming gpt-4-0613.")
 			return NumTokensFromMessages(messages, "gpt-4-0613")
-		} else {
-			err = fmt.Errorf("num_tokens_from_messages() is not implemented for model %s. See https://github.com/openai/openai-python/blob/main/chatml.md for information on how messages are converted to tokens.", model)
-			log.Println(err)
-			return
 		}
+
+		err = fmt.Errorf("num_tokens_from_messages() is not implemented for model %s. See https://github.com/openai/openai-python/blob/v0.28.1/chatml.md for information on how messages are converted to tokens.", model)
+		log.Println(err)
+		return
 	}
 
 	for _, message := range messages {
@@ -184,17 +193,18 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 ```
 
 # available encodings
- | Encoding name           | OpenAI models                                        |
- | ----------------------- | ---------------------------------------------------- |
- | `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`              |
- | `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, 	`text-embedding-3-small`, `text-embedding-3-large`   |
- | `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003` |
- | `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                          |
 
+| Encoding name           | OpenAI models                                                                                          |
+|-------------------------|--------------------------------------------------------------------------------------------------------|
+| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                |
+| `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, `text-embedding-3-small`, `text-embedding-3-large` |
+| `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003`                                                   |
+| `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                                                                            |
 
 # available models
+
 | Model name                   | OpenAI models |
-| ---------------------------- | ------------- |
+|------------------------------|---------------|
 | gpt-5*                       | o200k_base    |
 | gpt-4.5-*                    | o200k_base    |
 | gpt-4.1-*                    | o200k_base    |
@@ -240,36 +250,29 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 # 与官方 [tiktoken](https://github.com/openai/tiktoken) 的对比
 
 ## get token by encoding
+
 [测试结果](./doc/test_result.md#encoding-test-result)
 
-## get token by model  
+## get token by model
+
 [测试结果](./doc/test_result.md#model-test-result)
 
 # Benchmark
-> 你可以使用 [test](./test) 目录下的文件执行基准测试。 
 
-采用基于堆的合并后，没有分隔的长文本（例如不带空格的中文）编码速度最高提升 200 倍：[结果](./doc/benchmark_result.md#long-pieces-heap-based-merge)
+使用 `o200k_base` 时，v0.3.0 之前与 v0.3.0 的编码耗时对比：
 
-## Benchmark result
-| name        | time/op | os         | cpu      | text                             | times  |
-| ----------- | ------- | ---------- | -------- | -------------------------------- | ------ |
-| tiktoken-go | 8795ns  | macOS 13.2 | Apple M1 | [UDHR](https://unicode.org/udhr) | 100000 |
-| tiktoken    | 8838ns  | macOS 13.2 | Apple M1 | [UDHR](https://unicode.org/udhr) | 100000 |
+| 输入                                      | v0.3.0 之前 | v0.3.0   | 变化       |
+|-------------------------------------------|-------------|----------|------------|
+| 20,000 个连续的 `中`                      | 1.339 s     | 6.458 ms | 快 207 倍  |
+| 20,000 个连续的 `a`                       | 160.1 ms    | 4.121 ms | 快 39 倍   |
+| 一个英文句子                              | 9.405 µs    | 9.463 µs | 无变化     |
+| [混合文本](./test/test.txt)，607 字节     | 146.0 µs    | 147.6 µs | 慢约 1%    |
+| 同一文本重复 1000 次，607 KB              | 146.5 ms    | 147.1 ms | 无变化     |
 
-看上去tiktoken-go的性能基本与原tiktoken一致。  
+测试环境：AMD Ryzen 7 5800H，Linux，Go 1.26.1，取 20 次运行的中位数。“无变化”表示没有统计学上的显著差异。
 
-也许在不同的机器上的测试结果会有所不同。也可能是我的测试方法并不恰当。
-
-如果你有更好的测试方法，或者说你想添加在你机器上的测试结果，欢迎提PR。
-
-新的 `o200k_base` 编码, 看起来比 `cl100k_base` 慢. 在以下硬件上，tiktoken-go 比 tiktoken 略慢。
-
-| name        | encoding | time/op | os         | cpu      | text                             | times  |
-| ----------- | ------- | ------- | ---------- | -------- | -------------------------------- | ------ |
-| tiktoken-go | o200k_base | 108522 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken    | o200k_base | 70198 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken-go | cl100k_base | 94502 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
-| tiktoken    | cl100k_base | 54642 ns  | Ubuntu 22.04 | AMD Ryzen 9 5900HS | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) | 100000 |
+[全部结果](./doc/benchmark_result.md)还包括内存占用、基准测试的运行方法，以及早期与 Python 版 tiktoken 的对比。
 
 # License
+
 [MIT](./LICENSE)

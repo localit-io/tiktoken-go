@@ -37,3 +37,18 @@ benchstat old.txt new.txt
 ```
 
 Run old and new versions alternately on an idle machine, so background load affects both equally.
+
+## Older comparison with Python tiktoken
+
+Measured in the original pkoukk/tiktoken-go with the scripts in [test](../test), and not repeated since then.
+Each line of the UDHR text was encoded separately, 100,000 times in total.
+Compare only rows from the same date: the machines and texts are different.
+
+| Added | Library | Encoding | Time per line | Machine | Text |
+|---|---|---|---|---|---|
+| June 2023 | tiktoken-go | `cl100k_base` | 8,795 ns | Apple M1, macOS 13.2 | [UDHR](https://unicode.org/udhr) |
+| June 2023 | tiktoken | `cl100k_base` | 8,838 ns | Apple M1, macOS 13.2 | [UDHR](https://unicode.org/udhr) |
+| May 2024 | tiktoken-go | `o200k_base` | 108,522 ns | AMD Ryzen 9 5900HS, Ubuntu 22.04 | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) |
+| May 2024 | tiktoken | `o200k_base` | 70,198 ns | AMD Ryzen 9 5900HS, Ubuntu 22.04 | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) |
+| May 2024 | tiktoken-go | `cl100k_base` | 94,502 ns | AMD Ryzen 9 5900HS, Ubuntu 22.04 | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) |
+| May 2024 | tiktoken | `cl100k_base` | 54,642 ns | AMD Ryzen 9 5900HS, Ubuntu 22.04 | [UDHR](http://research.ics.aalto.fi/cog/data/udhr/) |
