@@ -97,7 +97,7 @@ var MODEL_PREFIX_TO_ENCODING = map[string]string{
 	"gpt-35-turbo-":  MODEL_CL100K_BASE, // Azure deployment name
 	// fine-tuned
 	"ft:gpt-4o":        MODEL_O200K_BASE,
-	"ft:gpt-4.1":       MODEL_O200K_BASE,
+	"ft:gpt-4.1":       MODEL_O200K_BASE, // not in the Python version, where it matches ft:gpt-4
 	"ft:gpt-4":         MODEL_CL100K_BASE,
 	"ft:gpt-3.5-turbo": MODEL_CL100K_BASE,
 	"ft:davinci-002":   MODEL_CL100K_BASE,
