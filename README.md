@@ -21,9 +21,7 @@ independently since July 2025. Thanks to its author and contributors.
 ### Moving from pkoukk/tiktoken-go
 
 For most projects it is enough to change the import path from `github.com/pkoukk/tiktoken-go` to
-`github.com/localit-io/tiktoken-go`. The exported functions and types are the same. The constants with file addresses
-have
-other names: `Cl100kBaseURL` is `Cl100kBasePath` here, and so on. `BpeBaseURL` was removed.
+`github.com/localit-io/tiktoken-go`. The exported functions and types are the same. The constants with file addresses have other names: `Cl100kBaseURL` is `Cl100kBasePath` here, and so on. `BpeBaseURL` was removed.
 
 # Usage
 

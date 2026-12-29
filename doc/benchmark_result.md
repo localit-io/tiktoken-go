@@ -42,6 +42,7 @@ Run old and new versions alternately on an idle machine, so background load affe
 
 Measured in the original pkoukk/tiktoken-go with the scripts in [test](../test), and not repeated since then.
 Each line of the UDHR text was encoded separately, 100,000 times in total.
+Compare only rows from the same date: the machines and texts are different.
 
 | Added | Library | Encoding | Time per line | Machine | Text |
 |---|---|---|---|---|---|

@@ -19,8 +19,7 @@
 
 ### 从 pkoukk/tiktoken-go 迁移
 
-对大多数项目来说，只需将导入路径从 `github.com/pkoukk/tiktoken-go` 改为 `github.com/localit-io/tiktoken-go`
-。导出的函数和类型保持不变。文件地址常量的名称不同：例如 `Cl100kBaseURL` 在这里是 `Cl100kBasePath`。`BpeBaseURL` 已移除。
+对大多数项目来说，只需将导入路径从 `github.com/pkoukk/tiktoken-go` 改为 `github.com/localit-io/tiktoken-go`。导出的函数和类型保持不变。文件地址常量的名称不同：例如 `Cl100kBaseURL` 在这里是 `Cl100kBasePath`。`BpeBaseURL` 已移除。
 
 # 用法
 
@@ -195,12 +194,12 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 # available encodings
 
-| Encoding name           | OpenAI models                                                                                           |
- |-------------------------|---------------------------------------------------------------------------------------------------------|
-| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                 |
-| `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, 	`text-embedding-3-small`, `text-embedding-3-large` |
-| `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003`                                                    |
-| `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                                                                             |
+| Encoding name           | OpenAI models                                                                                          |
+|-------------------------|--------------------------------------------------------------------------------------------------------|
+| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                |
+| `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, `text-embedding-3-small`, `text-embedding-3-large` |
+| `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003`                                                   |
+| `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                                                                            |
 
 # available models
 
