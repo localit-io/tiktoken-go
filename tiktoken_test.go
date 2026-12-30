@@ -87,21 +87,21 @@ func TestDecoding(t *testing.T) {
 }
 
 func TestEncodingForModel_Names(t *testing.T) {
-	for model := range MODEL_TO_ENCODING {
+	for model, encoding := range MODEL_TO_ENCODING {
 		// we don't support gpt2 model so far
 		if model == "gpt2" {
 			continue
 		}
 		t.Run("Check model "+model, func(t *testing.T) {
-			testEncodingForModel(t, model)
+			testEncodingForModel(t, model, encoding)
 		})
 	}
 }
 
 func TestEncodingForModel_Prefixes(t *testing.T) {
-	for prefix := range MODEL_PREFIX_TO_ENCODING {
+	for prefix, encoding := range MODEL_PREFIX_TO_ENCODING {
 		t.Run("Check prefix "+prefix, func(t *testing.T) {
-			testEncodingForModel(t, prefix)
+			testEncodingForModel(t, prefix, encoding)
 		})
 	}
 }
@@ -127,13 +127,18 @@ func TestEncodingForModel_GPT5Prefix(t *testing.T) {
 }
 
 func TestEncodingForModel_Unknown(t *testing.T) {
-	ass := assert.New(t)
-	got, err := EncodingForModel("gpt-x")
-	ass.Error(err)
-	ass.Nil(got)
+	for _, model := range []string{"", "gpt-x", "gpt-oss-120b"} {
+		t.Run("Check model "+model, func(t *testing.T) {
+			ass := assert.New(t)
+
+			got, err := EncodingForModel(model)
+			ass.Error(err)
+			ass.Nil(got)
+		})
+	}
 }
 
-func testEncodingForModel(t *testing.T, model string) {
+func testEncodingForModel(t *testing.T, model, encoding string) {
 	t.Helper()
 
 	text := "hello world"
@@ -143,6 +148,7 @@ func testEncodingForModel(t *testing.T, model string) {
 	tkm, err := EncodingForModel(model)
 	req.NoErrorf(err, "error getting encoding for model %q: %v", model, err)
 	ass.NotNil(tkm, "Encoding for model %s should not be nil", model)
+	ass.Equal(encoding, tkm.pbeEncoding.Name, "wrong encoding for model %q", model)
 
 	encText := tkm.Encode(text, nil, nil)
 	ass.Len(encText, 2, "Encoding len should be equal")
