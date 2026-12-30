@@ -223,6 +223,7 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 | ft:gpt-4*, ft:gpt-3.5-turbo* | cl100k_base   |
 | ft:davinci-002*              | cl100k_base   |
 | ft:babbage-002*              | cl100k_base   |
+| ft:o4-mini*                  | o200k_base    |
 | o1, o3, o4-mini              | o200k_base    |
 | gpt-4.5, gpt-4.1             | o200k_base    |
 | gpt-3.5, gpt-35-turbo        | cl100k_base   |
@@ -274,13 +275,13 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 使用 `o200k_base` 时，v0.3.0 之前与 v0.3.0 的编码耗时对比：
 
-| 输入                                      | v0.3.0 之前 | v0.3.0   | 变化       |
-|-------------------------------------------|-------------|----------|------------|
-| 20,000 个连续的 `中`                      | 1.339 s     | 6.458 ms | 快 207 倍  |
-| 20,000 个连续的 `a`                       | 160.1 ms    | 4.121 ms | 快 39 倍   |
-| 一个英文句子                              | 9.405 µs    | 9.463 µs | 无变化     |
-| [混合文本](./test/test.txt)，607 字节     | 146.0 µs    | 147.6 µs | 慢约 1%    |
-| 同一文本重复 1000 次，607 KB              | 146.5 ms    | 147.1 ms | 无变化     |
+| 输入                             | v0.3.0 之前 | v0.3.0   | 变化      |
+|--------------------------------|-----------|----------|---------|
+| 20,000 个连续的 `中`                | 1.339 s   | 6.458 ms | 快 207 倍 |
+| 20,000 个连续的 `a`                | 160.1 ms  | 4.121 ms | 快 39 倍  |
+| 一个英文句子                         | 9.405 µs  | 9.463 µs | 无变化     |
+| [混合文本](./test/test.txt)，607 字节 | 146.0 µs  | 147.6 µs | 慢约 1%   |
+| 同一文本重复 1000 次，607 KB           | 146.5 ms  | 147.1 ms | 无变化     |
 
 测试环境：AMD Ryzen 7 5800H，Linux，Go 1.26.1，取 20 次运行的中位数。“无变化”表示没有统计学上的显著差异。
 

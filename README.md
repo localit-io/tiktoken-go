@@ -235,6 +235,7 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 | ft:gpt-4*, ft:gpt-3.5-turbo* | cl100k_base   |
 | ft:davinci-002*              | cl100k_base   |
 | ft:babbage-002*              | cl100k_base   |
+| ft:o4-mini*                  | o200k_base    |
 | o1, o3, o4-mini              | o200k_base    |
 | gpt-4.5, gpt-4.1             | o200k_base    |
 | gpt-3.5, gpt-35-turbo        | cl100k_base   |
