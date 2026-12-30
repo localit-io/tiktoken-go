@@ -102,6 +102,8 @@ var MODEL_PREFIX_TO_ENCODING = map[string]string{
 	"ft:gpt-3.5-turbo": MODEL_CL100K_BASE,
 	"ft:davinci-002":   MODEL_CL100K_BASE,
 	"ft:babbage-002":   MODEL_CL100K_BASE,
+	// not in the Python version yet: https://github.com/openai/tiktoken/pull/643
+	"ft:o4-mini": MODEL_O200K_BASE, // reinforcement fine-tuning, e.g. ft:o4-mini-2025-04-16:org::id.
 }
 
 var encodingMap map[string]*Encoding
