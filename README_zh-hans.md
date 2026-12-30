@@ -8,10 +8,12 @@
 
 适用于 OpenAI 模型的快速 BPE 分词器，是原版 [tiktoken](https://github.com/openai/tiktoken) 的 Go 语言移植版。
 
-- 支持按名称使用整个 GPT-5 系列，包括 `gpt-5.1`、`gpt-5.2`、`gpt-5-codex` 以及带日期的版本；
+- 支持 GPT-5 系列（`gpt-5.1`、`gpt-5.2`、`gpt-5-codex`）、o1、o3、o4-mini、Azure 名称、微调模型以及带日期的版本；
 - 对没有分隔的长文本（例如不带空格的中文），编码速度比其所基于的库最高提升 200 倍
   （[基准测试](./doc/benchmark_result.md#long-pieces-heap-based-merge)）；
 - 不会缓存下载失败的编码文件。
+
+Claude 和 Gemini 使用各自的分词器，因此本库对它们只能给出粗略估计。如需更准确的结果，请使用它们的 token 计数 API：[Claude](https://platform.claude.com/docs/en/build-with-claude/token-counting)、[Gemini](https://ai.google.dev/gemini-api/docs/tokens)。对于没有此类 API 的其他提供商，也可以用本库在本地粗略估算。
 
 ## 项目来源
 
@@ -196,15 +198,17 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 | Encoding name           | OpenAI models                                                                                          |
 |-------------------------|--------------------------------------------------------------------------------------------------------|
-| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                |
+| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`, `o1`, `o3`, `o4-mini`                                         |
 | `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, `text-embedding-3-small`, `text-embedding-3-large` |
 | `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003`                                                   |
 | `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                                                                            |
 
 # available models
 
-| Model name                   | OpenAI models |
+| Model name                   | Encoding name |
 |------------------------------|---------------|
+| o1-*, o3-*, o4-mini-*        | o200k_base    |
+| chatgpt-4o-*                 | o200k_base    |
 | gpt-5*                       | o200k_base    |
 | gpt-4.5-*                    | o200k_base    |
 | gpt-4.1-*                    | o200k_base    |
@@ -214,6 +218,15 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 | gpt-4-*                      | cl100k_base   |
 | gpt-3.5-turbo                | cl100k_base   |
 | gpt-3.5-turbo-*              | cl100k_base   |
+| gpt-35-turbo-*               | cl100k_base   |
+| ft:gpt-4o*, ft:gpt-4.1*      | o200k_base    |
+| ft:gpt-4*, ft:gpt-3.5-turbo* | cl100k_base   |
+| ft:davinci-002*              | cl100k_base   |
+| ft:babbage-002*              | cl100k_base   |
+| o1, o3, o4-mini              | o200k_base    |
+| gpt-4.5, gpt-4.1             | o200k_base    |
+| gpt-3.5, gpt-35-turbo        | cl100k_base   |
+| davinci-002, babbage-002     | cl100k_base   |
 | text-davinci-003             | p50k_base     |
 | text-davinci-002             | p50k_base     |
 | text-davinci-001             | r50k_base     |

@@ -25,6 +25,10 @@ const (
 )
 
 var MODEL_TO_ENCODING = map[string]string{
+	// reasoning
+	"o1":      MODEL_O200K_BASE,
+	"o3":      MODEL_O200K_BASE,
+	"o4-mini": MODEL_O200K_BASE,
 	// chat
 	"gpt-5":         MODEL_O200K_BASE,
 	"gpt-4.5":       MODEL_O200K_BASE,
@@ -32,6 +36,11 @@ var MODEL_TO_ENCODING = map[string]string{
 	"gpt-4o":        MODEL_O200K_BASE,
 	"gpt-4":         MODEL_CL100K_BASE,
 	"gpt-3.5-turbo": MODEL_CL100K_BASE,
+	"gpt-3.5":       MODEL_CL100K_BASE, // common shorthand
+	"gpt-35-turbo":  MODEL_CL100K_BASE, // Azure deployment name
+	// base
+	"davinci-002": MODEL_CL100K_BASE,
+	"babbage-002": MODEL_CL100K_BASE,
 	// text
 	"text-davinci-003": MODEL_P50K_BASE,
 	"text-davinci-002": MODEL_P50K_BASE,
@@ -73,13 +82,26 @@ var MODEL_TO_ENCODING = map[string]string{
 }
 
 var MODEL_PREFIX_TO_ENCODING = map[string]string{
+	// reasoning
+	"o1-":      MODEL_O200K_BASE,
+	"o3-":      MODEL_O200K_BASE,
+	"o4-mini-": MODEL_O200K_BASE,
 	// chat
+	"chatgpt-4o-":    MODEL_O200K_BASE,
 	"gpt-5":          MODEL_O200K_BASE,  // e.g., gpt-5, gpt-5.1, gpt-5-mini, gpt-5-nano-2025-08-07, etc.
 	"gpt-4.5-":       MODEL_O200K_BASE,  // e.g., gpt-4.5-preview, etc.
 	"gpt-4.1-":       MODEL_O200K_BASE,  // e.g., gpt-4.1-2025-04-14, etc.
 	"gpt-4o-":        MODEL_O200K_BASE,  // e.g., gpt-4o-2024-05-13, etc.
 	"gpt-4-":         MODEL_CL100K_BASE, // e.g., gpt-4-0314, etc., plus gpt-4-32k
 	"gpt-3.5-turbo-": MODEL_CL100K_BASE, // e.g, gpt-3.5-turbo-0301, -0401, etc.
+	"gpt-35-turbo-":  MODEL_CL100K_BASE, // Azure deployment name
+	// fine-tuned
+	"ft:gpt-4o":        MODEL_O200K_BASE,
+	"ft:gpt-4.1":       MODEL_O200K_BASE, // not in the Python version, where it matches ft:gpt-4
+	"ft:gpt-4":         MODEL_CL100K_BASE,
+	"ft:gpt-3.5-turbo": MODEL_CL100K_BASE,
+	"ft:davinci-002":   MODEL_CL100K_BASE,
+	"ft:babbage-002":   MODEL_CL100K_BASE,
 }
 
 var encodingMap map[string]*Encoding

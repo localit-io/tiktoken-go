@@ -35,11 +35,17 @@ func EncodingForModel(modelName string) (*Tiktoken, error) {
 		return GetEncoding(encodingName)
 	}
 
-	for prefix, encodingName := range MODEL_PREFIX_TO_ENCODING {
-		if strings.HasPrefix(modelName, prefix) {
-			return GetEncoding(encodingName)
+	var longestPrefix string
+	for prefix := range MODEL_PREFIX_TO_ENCODING {
+		if len(prefix) > len(longestPrefix) && strings.HasPrefix(modelName, prefix) {
+			longestPrefix = prefix
 		}
 	}
+
+	if encodingName, ok := MODEL_PREFIX_TO_ENCODING[longestPrefix]; ok {
+		return GetEncoding(encodingName)
+	}
+
 	return nil, fmt.Errorf("no encoding for model %s", modelName)
 }
 

@@ -8,10 +8,16 @@
 
 A fast BPE tokeniser for OpenAI models in Go: a port of the original [tiktoken](https://github.com/openai/tiktoken).
 
-- Supports the GPT-5 family by name, including `gpt-5.1`, `gpt-5.2`, `gpt-5-codex` and dated versions.
+- Supports the GPT-5 family (`gpt-5.1`, `gpt-5.2`, `gpt-5-codex`), o1, o3, o4-mini, Azure names, fine-tuned models and
+  dated versions.
 - Encodes long text without breaks, such as Chinese without spaces, up to 200x faster than the library it is based on
   ([benchmark](./doc/benchmark_result.md#long-pieces-heap-based-merge)).
 - Doesn't cache failed downloads of encoding files.
+
+Claude and Gemini use their own tokenizers, so this library gives only a rough estimate for them. For better counts, use
+their token counting APIs: [Claude](https://platform.claude.com/docs/en/build-with-claude/token-counting),
+[Gemini](https://ai.google.dev/gemini-api/docs/tokens). For other providers without such an API, a local count with this
+library can also serve as a rough estimate.
 
 ## Origin
 
@@ -21,7 +27,8 @@ independently since July 2025. Thanks to its author and contributors.
 ### Moving from pkoukk/tiktoken-go
 
 For most projects it is enough to change the import path from `github.com/pkoukk/tiktoken-go` to
-`github.com/localit-io/tiktoken-go`. The exported functions and types are the same. The constants with file addresses have other names: `Cl100kBaseURL` is `Cl100kBasePath` here, and so on. `BpeBaseURL` was removed.
+`github.com/localit-io/tiktoken-go`. The exported functions and types are the same. The constants with file addresses
+have other names: `Cl100kBaseURL` is `Cl100kBasePath` here, and so on. `BpeBaseURL` was removed.
 
 # Usage
 
@@ -206,21 +213,32 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 | Encoding name           | OpenAI models                                                                                          |
 |-------------------------|--------------------------------------------------------------------------------------------------------|
-| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`                                                                |
+| `o200k_base`            | `gpt-4o`, `gpt-4.1`, `gpt-4.5`, `gpt-5`, `o1`, `o3`, `o4-mini`                                         |
 | `cl100k_base`           | `gpt-4`, `gpt-3.5-turbo`, `text-embedding-ada-002`, `text-embedding-3-small`, `text-embedding-3-large` |
 | `p50k_base`             | Codex models, `text-davinci-002`, `text-davinci-003`                                                   |
 | `r50k_base` (or `gpt2`) | GPT-3 models like `davinci`                                                                            |
 
 # Available Models
 
-| Model name                   | OpenAI models |
+| Model name                   | Encoding name |
 |------------------------------|---------------|
+| o1-*, o3-*, o4-mini-*        | o200k_base    |
+| chatgpt-4o-*                 | o200k_base    |
 | gpt-5*                       | o200k_base    |
 | gpt-4.5-*                    | o200k_base    |
 | gpt-4.1-*                    | o200k_base    |
 | gpt-4o-*                     | o200k_base    |
 | gpt-4-*                      | cl100k_base   |
 | gpt-3.5-turbo-*              | cl100k_base   |
+| gpt-35-turbo-*               | cl100k_base   |
+| ft:gpt-4o*, ft:gpt-4.1*      | o200k_base    |
+| ft:gpt-4*, ft:gpt-3.5-turbo* | cl100k_base   |
+| ft:davinci-002*              | cl100k_base   |
+| ft:babbage-002*              | cl100k_base   |
+| o1, o3, o4-mini              | o200k_base    |
+| gpt-4.5, gpt-4.1             | o200k_base    |
+| gpt-3.5, gpt-35-turbo        | cl100k_base   |
+| davinci-002, babbage-002     | cl100k_base   |
 | gpt-4o                       | o200k_base    |
 | gpt-4                        | cl100k_base   |
 | gpt-3.5-turbo                | cl100k_base   |
@@ -275,13 +293,13 @@ func NumTokensFromMessages(messages []openai.ChatCompletionMessage, model string
 
 Encoding time with `o200k_base` before and since v0.3.0:
 
-| Input                                     | Before v0.3.0 | v0.3.0   | Change       |
-|-------------------------------------------|---------------|----------|--------------|
-| 20,000 x `中` without breaks              | 1.339 s       | 6.458 ms | 207x faster  |
-| 20,000 x `a` without breaks               | 160.1 ms      | 4.121 ms | 39x faster   |
-| One English sentence                      | 9.405 µs      | 9.463 µs | no change    |
-| [Mixed text](./test/test.txt), 607 bytes  | 146.0 µs      | 147.6 µs | about 1% slower |
-| The same text x 1000, 607 KB              | 146.5 ms      | 147.1 ms | no change    |
+| Input                                    | Before v0.3.0 | v0.3.0   | Change          |
+|------------------------------------------|---------------|----------|-----------------|
+| 20,000 x `中` without breaks              | 1.339 s       | 6.458 ms | 207x faster     |
+| 20,000 x `a` without breaks              | 160.1 ms      | 4.121 ms | 39x faster      |
+| One English sentence                     | 9.405 µs      | 9.463 µs | no change       |
+| [Mixed text](./test/test.txt), 607 bytes | 146.0 µs      | 147.6 µs | about 1% slower |
+| The same text x 1000, 607 KB             | 146.5 ms      | 147.1 ms | no change       |
 
 AMD Ryzen 7 5800H, Linux, Go 1.26.1, median of 20 runs. "No change" means no statistically significant difference.
 
