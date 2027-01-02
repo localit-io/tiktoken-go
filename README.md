@@ -13,6 +13,7 @@ A fast BPE tokeniser for OpenAI models in Go: a port of the original [tiktoken](
 - Encodes long text without breaks, such as Chinese without spaces, up to 200x faster than the library it is based on
   ([benchmark](./doc/benchmark_result.md#long-pieces-heap-based-merge)).
 - Doesn't cache failed downloads of encoding files.
+- Keeps the text intact when it contains special tokens that aren't allowed.
 
 Claude and Gemini use their own tokenizers, so this library gives only a rough estimate for them. For better counts, use
 their token counting APIs: [Claude](https://platform.claude.com/docs/en/build-with-claude/token-counting),

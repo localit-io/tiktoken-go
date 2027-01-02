@@ -11,7 +11,8 @@
 - 支持 GPT-5 系列（`gpt-5.1`、`gpt-5.2`、`gpt-5-codex`）、o1、o3、o4-mini、Azure 名称、微调模型以及带日期的版本；
 - 对没有分隔的长文本（例如不带空格的中文），编码速度比其所基于的库最高提升 200 倍
   （[基准测试](./doc/benchmark_result.md#long-pieces-heap-based-merge)）；
-- 不会缓存下载失败的编码文件。
+- 不会缓存下载失败的编码文件；
+- 文本中包含未被允许的特殊 token 时，不会丢失或改变文本内容。
 
 Claude 和 Gemini 使用各自的分词器，因此本库对它们只能给出粗略估计。如需更准确的结果，请使用它们的 token 计数 API：[Claude](https://platform.claude.com/docs/en/build-with-claude/token-counting)、[Gemini](https://ai.google.dev/gemini-api/docs/tokens)。对于没有此类 API 的其他提供商，也可以用本库在本地粗略估算。
 

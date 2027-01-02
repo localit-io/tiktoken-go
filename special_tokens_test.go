@@ -200,7 +200,7 @@ func TestEncodeSpecialTokensRoundTrip(t *testing.T) {
 			enc := uncachedTiktoken(t, name)
 			parts := append(append([]string{}, chunks...), specials...)
 			random := rand.New(rand.NewSource(1))
-			for i := 0; i < 500; i++ {
+			for range 500 {
 				var allowed []string
 				for _, special := range specials {
 					if random.Intn(2) == 0 {
@@ -208,7 +208,7 @@ func TestEncodeSpecialTokensRoundTrip(t *testing.T) {
 					}
 				}
 				var builder strings.Builder
-				for j := 1 + random.Intn(12); j > 0; j-- {
+				for range 1 + random.Intn(12) {
 					builder.WriteString(parts[random.Intn(len(parts))])
 				}
 				text := builder.String()
